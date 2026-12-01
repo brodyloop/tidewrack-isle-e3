@@ -501,7 +501,13 @@ async function main(): Promise<void> {
   const outGame = join(outDir, "game");
   const outShots = join(outDir, "screenshots");
 
-  rmSync(outDir, { recursive: true, force: true });
+  // The output directory may be a mounted directory (the grader mounts an
+  // empty /output), so never remove it itself — removing a mount point
+  // throws. Create it if missing, then clear only its contents.
+  mkdirSync(outDir, { recursive: true });
+  for (const child of readdirSync(outDir)) {
+    rmSync(join(outDir, child), { recursive: true, force: true });
+  }
   mkdirSync(outGame, { recursive: true });
   mkdirSync(outShots, { recursive: true });
 
